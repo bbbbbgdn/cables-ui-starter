@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- CablesGL UI Wrapper Template
+     Instructions for AI agent:
+     1. Replace "YOUR TOOL NAME" with your tool's name in <title> and meta tags.
+     2. Replace "YOUR_PATCH_FILE" with the actual .json patch filename (e.g. MyVisual_v1.json).
+     3. List ALL cables JS files exported with the patch in the correct load order:
+        cables.js → ops.js → cgl.js → [optional: cgl_copytexture, vargetset, cgl_pixelreader, webaudio] → gui.js
+     4. The .sidebar-cables { display: none } rule hides the native Cables Sidebar.
+        The CablesGUI overlay replaces it. Keep this rule.
+     5. Do NOT change glCanvasResizeToWindow — it's set to true here but CablesGUI
+        immediately overrides it with autoReSize=false and manages canvas size manually.
+-->
+<html lang="en">
+<head>
+  <title>YOUR TOOL NAME</title>
+  <link rel="stylesheet" href="css/gui.css">
+  <style>
+    body {
+      margin: 0;
+      background-color: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      overflow: hidden; /* disable scrolling / rubberband on mobile */
+      height: 100vh;
+    }
+
+    canvas {
+      display: block;
+      position: absolute;
+      outline: 0;
+    }
+
+    * {
+      /* disable tap highlights on mobile */
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    /* Hide the native Cables Sidebar — CablesGUI replaces it */
+    .sidebar-cables {
+      display: none;
+    }
+  </style>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1">
+  <meta itemprop="name" content="YOUR TOOL NAME">
+  <meta itemprop="description" content="made with cables">
+  <meta itemprop="image" content="screenshot.png">
+  <meta name="description" content="made with cables"/>
+</head>
+<body>
+  <canvas id="glcanvas" width="100vw" height="100vh" tabindex="1"></canvas>
+
+  <!-- Cables runtime — load order matters -->
+  <!-- Optional: <script src="js/moment.js"></script> -->
+  <script src="js/cables.js"></script>
+  <script src="js/ops.js"></script>
+  <script src="js/cgl.js"></script>
+
+  <!-- Optional cables utilities — include only if exported with your patch -->
+  <!-- <script src="js/cgl_copytexture.js"></script> -->
+  <!-- <script src="js/vargetset.js"></script> -->
+  <!-- <script src="js/cgl_pixelreader.js"></script> -->
+  <!-- <script src="js/webaudio.js"></script> -->
+  <!-- <script src="js/interactionneededbutton.js"></script> -->
+
+  <!-- Custom GUI — loads after all cables runtime scripts -->
+  <script src="js/gui.js"></script>
+
+  <script>
+    function showError(initiator, ...args) {
+      CABLES.logErrorConsole("[" + initiator + "]", ...args);
+    }
+
+    function patchInitialized(patch) {
+      // Patch ops are ready. Register any variable watchers or early listeners here.
+      // Usually empty — most setup happens in patchFinishedLoading.
+    }
+
+    function patchFinishedLoading(patch) {
+      // All ops are loaded and the patch is running.
+      // CablesGUI builds the sidebar and wires all controls.
+      if (window.CablesGUI) window.CablesGUI.init(patch);
+    }
+
+    document.addEventListener("CABLES.jsLoaded", function(event) {
+      CABLES.patch = new CABLES.Patch({
+        patchFile: "js/YOUR_PATCH_FILE.json",  // ← update this
+        "prefixAssetPath": "",
+        "assetPath": "assets/",
+        "jsPath": "js/",
+        "glCanvasId": "glcanvas",
+        "glCanvasResizeToWindow": true,         // CablesGUI overrides this immediately
+        "onError": showError,
+        "onPatchLoaded": patchInitialized,
+        "onFinishedLoading": patchFinishedLoading,
+        "canvas": { "alpha": true, "premultipliedAlpha": true }  // transparent canvas
+      });
+    });
+
+    // Prevent rubberband scrolling on mobile
+    document.getElementById("glcanvas").addEventListener("touchmove", (e) => {
+      e.preventDefault();
+    }, false);
+  </script>
+</body>
+</html>
